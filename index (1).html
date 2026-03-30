@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbiting Opacity Portal Shooter - GitHub Pages Ready</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&display=swap');
+
+    :root {
+      --bg: #08101f;
+      --panel: #121933;
+      --panel2: #182145;
+      --text: #e8ecff;
+      --muted: #9aa7d1;
+      --accent: #6ea8ff;
+      --danger: #ff7b7b;
+      --ok: #8dffb3;
+      --gold: #ffd166;
+      --portal: #a855f7;
+      --red: #ff5d73;
+      --cyan: #7dd3fc;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #070b18 0%, #0d1430 100%);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .wrap {
+      width: min(1320px, 96vw);
+      margin: 18px auto;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: rgba(18, 25, 51, 0.95);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    h1, h2, h3 { margin-top: 0; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 18px; }
+
+    .muted { color: var(--muted); }
+
+    label {
+      display: block;
+      margin: 10px 0 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input, textarea, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: var(--panel2);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      cursor: pointer;
+      background: linear-gradient(180deg, #2b4ea7 0%, #244087 100%);
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    button.secondary {
+      background: linear-gradient(180deg, #2a2f48 0%, #21263d 100%);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      font-size: 13px;
+      min-height: 40px;
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--danger); }
+
+    .log {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 220px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .game-shell {
+      position: relative;
+      min-height: 790px;
+      background: #03050c;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .game-topbar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      z-index: 20;
+      align-items: center;
+    }
+
+    .overlay-card {
+      background: rgba(12, 17, 33, 0.78);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 8px 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-mini {
+      font-size: 13px;
+      color: var(--muted);
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .hud-mini strong {
+      display: block;
+      color: var(--text);
+      font-size: 16px;
+      margin-top: 4px;
+    }
+
+    .enemy-input {
+      width: 100%;
+      font-size: 15px;
+      background: rgba(24,33,69,0.95);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 790px;
+      background:
+        radial-gradient(circle at 50% 16%, rgba(255,255,255,0.05), transparent 18%),
+        radial-gradient(circle at 50% 34%, rgba(170,170,170,0.06), transparent 28%),
+        linear-gradient(180deg, #04060f 0%, #090d19 100%);
+    }
+
+    .tickerContainer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 60px;
+      overflow: hidden;
+      background: rgba(8, 12, 22, 0.96);
+      border-top: 2px solid rgba(255,255,255,0.14);
+      z-index: 22;
+    }
+
+    .tickerText {
+      position: absolute;
+      white-space: nowrap;
+      line-height: 60px;
+      font-size: 20px;
+      color: var(--gold);
+      left: 100%;
+      top: 0;
+      padding-left: 14px;
+      font-family: "Cinzel", serif;
+    }
+
+    .control-strip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 76px;
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .controlBtn {
+      width: 78px;
+      height: 78px;
+      border-radius: 39px;
+      border: 2px solid rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.06);
+      color: white;
+      font-size: 15px;
+      pointer-events: auto;
+      user-select: none;
+      touch-action: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .controlBtn.fire {
+      border-color: rgba(255, 93, 115, 0.9);
+      box-shadow: 0 0 18px rgba(255, 93, 115, 0.18);
+    }
+
+    @media (max-width: 980px) {
+      .wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .game-topbar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      #gameCanvas {
+        height: 720px;
+      }
+
+      .game-shell {
+        min-height: 720px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <h1>Mirrored Text Portal</h1>
+      <p class="muted">GitHub Pages ready version with local browser GPT-2 style generation. No API key needed, but internet is required for first model download.</p>
+
+      <label for="modelName">Browser model</label>
+      <input id="modelName" type="text" value="Xenova/distilgpt2" />
+
+      <label for="stylePrompt">Style prompt</label>
+      <textarea id="stylePrompt">Generate compact, strange, game-friendly words and short phrases for a mirrored gothic portal shooter. The tone is industrial, mystical, neon, dimensional, and slightly ominous. Favor words that can become enemy targets and phrases that feel like ticker tape prophecy.</textarea>
+
+      <label for="themePrompt">Theme prompt</label>
+      <textarea id="themePrompt">orbiting translucent spheres, grey and gold opacity, vibrating windmill shard, shattered letters, magnetic portals, paper plane shooter, ticker tape prophecy</textarea>
+
+      <div class="row">
+        <button id="loadBtn">Load Local Model</button>
+        <button id="randomBtn" class="secondary">Random Seed Words</button>
+      </div>
+
+      <div class="row">
+        <button id="refreshWordsBtn">Refresh Word Field</button>
+        <button id="clearTickerBtn" class="secondary">Clear Ticker</button>
+      </div>
+
+      <div class="row">
+        <button id="generateLineBtn">Process Collected Letters</button>
+        <button id="pauseBtn" class="secondary">Pause Motion</button>
+      </div>
+
+      <label for="currentPhrase">Current generated phrase</label>
+      <input id="currentPhrase" type="text" placeholder="Latest portal phrase appears here" />
+
+      <div id="status" class="status">Idle.</div>
+      <div id="log" class="log"></div>
+
+      <p class="small">
+        For GitHub Pages: publish this file as index.html at the repo root. Players click Load Local Model to fetch the browser AI model on first run. If the model fails, the game still runs with fallback phrases and enemy words.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Portal Preview</h2>
+      <p class="muted">Falling word enemies, paper plane shots, orbiting opacity spheres, vibrating shard, ticker tape, and local browser LLM phrase cycling.</p>
+
+      <div class="game-shell" id="gameShell">
+        <div class="game-topbar">
+          <input id="enemyInput" class="enemy-input overlay-card" type="text" placeholder="Type words or a phrase and press Enter to seed enemies" />
+          <div class="overlay-card hud-mini">Score<strong id="scoreBox">0</strong></div>
+          <div class="overlay-card hud-mini">Collected<strong id="collectedBox">—</strong></div>
+          <div class="overlay-card hud-mini">Portal Word<strong id="portalWordBox">—</strong></div>
+        </div>
+
+        <canvas id="gameCanvas" tabindex="1"></canvas>
+
+        <div class="control-strip">
+          <button id="leftBtn" class="controlBtn">LEFT</button>
+          <button id="fireBtn" class="controlBtn fire">FIRE</button>
+          <button id="rightBtn" class="controlBtn">RIGHT</button>
+        </div>
+
+        <div class="tickerContainer">
+          <div class="tickerText" id="tickerText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.0";
+
+    env.allowLocalModels = false;
+    env.useBrowserCache = true;
+
+    const modelNameEl = document.getElementById("modelName");
+    const stylePromptEl = document.getElementById("stylePrompt");
+    const themePromptEl = document.getElementById("themePrompt");
+    const currentPhraseEl = document.getElementById("currentPhrase");
+    const statusEl = document.getElementById("status");
+    const logEl = document.getElementById("log");
+
+    const loadBtn = document.getElementById("loadBtn");
+    const randomBtn = document.getElementById("randomBtn");
+    const refreshWordsBtn = document.getElementById("refreshWordsBtn");
+    const clearTickerBtn = document.getElementById("clearTickerBtn");
+    const generateLineBtn = document.getElementById("generateLineBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+
+    function setStatus(msg, type = "") {
+      statusEl.textContent = msg;
+      statusEl.className = "status";
+      if (type) statusEl.classList.add(type);
+    }
+
+    function log(msg) {
+      const stamp = new Date().toLocaleTimeString();
+      logEl.textContent = `[${stamp}] ${msg}\n` + logEl.textContent;
+    }
+
+    function sanitizeText(text) {
+      if (!text) return "";
+      let t = String(text).trim();
+      t = t.replace(/^["'`]+|["'`]+$/g, "");
+      t = t.replace(/\n/g, " ").replace(/\s+/g, " ").trim();
+      t = t.replace(/[|]+/g, " ");
+      return t;
+    }
+
+    function normalizeWord(text) {
+      return sanitizeText(text).toLowerCase().replace(/[^a-z]/g, "").slice(0, 14);
+    }
+
+    function tokenizeWords(text, minLen = 3, maxCount = 8) {
+      const words = sanitizeText(text)
+        .toLowerCase()
+        .replace(/[^a-z\s]/g, " ")
+        .split(/\s+/)
+        .map(w => w.trim())
+        .filter(Boolean)
+        .filter(w => w.length >= minLen);
+
+      const unique = [];
+      for (const word of words) {
+        if (!unique.includes(word)) unique.push(word);
+        if (unique.length >= maxCount) break;
+      }
+      return unique;
+    }
+
+    let generator = null;
+    let modelLoaded = false;
+
+    const MODEL_LOAD_TIMEOUT_MS = 90000;
+
+    async function loadModel() {
+      const modelName = modelNameEl.value.trim();
+      if (!modelName) {
+        setStatus("No model name found.", "err");
+        return;
+      }
+
+      loadBtn.disabled = true;
+      modelLoaded = false;
+      generator = null;
+      setStatus("Loading local browser model. First run may take a while on GitHub Pages...", "");
+      log(`Loading model: ${modelName}`);
+
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error("Timed out while downloading the browser model. Check your connection and try again.")), MODEL_LOAD_TIMEOUT_MS);
+      });
+
+      try {
+        generator = await Promise.race([
+          pipeline("text-generation", modelName),
+          timeoutPromise
+        ]);
+        modelLoaded = true;
+        setStatus(`Model loaded: ${modelName}`, "ok");
+        log("Local model ready.");
+      } catch (err) {
+        console.error(err);
+        modelLoaded = false;
+        generator = null;
+        setStatus(`Model load error: ${err.message}`, "err");
+        log(`ERROR: ${err.message}`);
+        log("Falling back to built-in phrase pools so the game remains playable.");
+      } finally {
+        loadBtn.disabled = false;
+      }
+    }
+
+    async function generateLocalText(prompt, maxNewTokens = 24, fallback = "") {
+      if (!generator) return fallback;
+      try {
+        const out = await generator(prompt, {
+          max_new_tokens: maxNewTokens,
+          do_sample: true,
+          temperature: 1.0,
+          top_k: 40
+        });
+
+        const raw = out?.[0]?.generated_text || "";
+        const trimmed = raw.startsWith(prompt) ? raw.slice(prompt.length).trim() : raw.trim();
+        return sanitizeText(trimmed) || fallback;
+      } catch (err) {
+        console.error(err);
+        log(`Generation error: ${err.message}`);
+        return fallback;
+      }
+    }
+
+    const gameShell = document.getElementById("gameShell");
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const tickerElem = document.getElementById("tickerText");
+    const enemyInput = document.getElementById("enemyInput");
+    const scoreBox = document.getElementById("scoreBox");
+    const collectedBox = document.getElementById("collectedBox");
+    const portalWordBox = document.getElementById("portalWordBox");
+
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+    const fireBtn = document.getElementById("fireBtn");
+
+    let W = 1000;
+    let H = 790;
+
+    const camera = { z: 900, fov: 700 };
+
+    let bullets = [];
+    let enemies = [];
+    let fragments = [];
+    let dust = [];
+    let tickerTape = [];
+
+    let score = 0;
+    let playerX = 0;
+    let playerY = 0;
+    let leftPressed = false;
+    let rightPressed = false;
+    let paused = false;
+
+    let collectedLetters = "";
+    let portalWord = "";
+    let aiBusy = false;
+
+    let tickerX = 0;
+    const tickerSpeed = 1.65;
+
+    const playerSpeed = 7;
+    const minLettersForProcess = 6;
+    const maxTickerItems = 12;
+    const maxEnemies = 18;
+    let spawnTimer = 0;
+    let frame = 0;
+
+    const fallbackWordPool = [
+      "glyph", "rift", "totem", "oracle", "mirror", "portal", "ember", "veil",
+      "thorn", "signal", "shadow", "vessel", "cipher", "wraith", "iron", "hollow",
+      "gold", "grey", "shard", "pulse", "orbit", "phase", "ghost", "drift"
+    ];
+
+    const fallbackPhrasePool = [
+      "The portal folds the broken glyphs into a black mechanical prayer of motion",
+      "Shattered letters drift through the violet gate and return as a haunted command",
+      "Mirrored fragments gather in the portal and become a cold luminous sentence",
+      "The totem trembles while the fractured symbols weave themselves into warning language",
+      "Gold and grey spheres circle the shard while prophecy drops from the upper dark",
+      "The orbiting machine swallows bright fragments and exhales a metallic whisper below"
+    ];
+
+    const orbitRig = {
+      yaw: 0,
+      pitch: -0.2,
+      phase: 0
+    };
+
+    function rand(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function dist2D(x1, y1, x2, y2) {
+      return Math.hypot(x2 - x1, y2 - y1);
+    }
+
+    function rotateY(x, z, angle) {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return { x: x * c - z * s, z: x * s + z * c };
+    }
+
+    function rotateX(y, z, angle) {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return { y: y * c - z * s, z: y * s + z * c };
+    }
+
+    function project3D(x, y, z) {
+      const dz = z + camera.z;
+      const scale = camera.fov / Math.max(80, dz);
+      return {
+        x: W * 0.5 + x * scale,
+        y: H * 0.42 + y * scale,
+        scale
+      };
+    }
+
+    function updateHUD() {
+      scoreBox.textContent = score;
+      collectedBox.textContent = collectedLetters ? collectedLetters.slice(-12) : "—";
+      portalWordBox.textContent = portalWord || "—";
+    }
+
+    function clearTicker() {
+      tickerTape = [];
+      tickerElem.textContent = "";
+      tickerX = W;
+      currentPhraseEl.value = "";
+      setStatus("Ticker cleared.", "ok");
+      log("Ticker cleared.");
+    }
+
+    function randomFallbackWord() {
+      return fallbackWordPool[Math.floor(Math.random() * fallbackWordPool.length)];
+    }
+
+    function randomFallbackPhrase() {
+      return fallbackPhrasePool[Math.floor(Math.random() * fallbackPhrasePool.length)];
+    }
+
+    function resizeCanvas() {
+      const rect = gameShell.getBoundingClientRect();
+      W = Math.max(760, Math.floor(rect.width - 2));
+      H = 790;
+      canvas.width = W;
+      canvas.height = H;
+      playerX = clamp(playerX || W / 2, 50, W - 50);
+      playerY = H - 90;
+      tickerX = Math.max(tickerX, W);
+    }
+
+    function getOrbitalObjects() {
+      const pxNorm = (playerX - W * 0.5) / (W * 0.5);
+      orbitRig.yaw = lerp(orbitRig.yaw, pxNorm * 0.95, 0.035);
+      orbitRig.pitch = lerp(orbitRig.pitch, -0.18, 0.03);
+
+      const center = { x: 0, y: 20, z: 0 };
+
+      const goldOrbitR = 185;
+      const a1 = orbitRig.phase;
+      let gx = Math.cos(a1) * goldOrbitR;
+      let gy = Math.sin(a1 * 1.4) * 55;
+      let gz = Math.sin(a1) * goldOrbitR;
+
+      const greyOrbitR = 120;
+      const a2 = orbitRig.phase + 1.75;
+      let hx = Math.cos(a2) * greyOrbitR;
+      let hy = Math.sin(a2 * 1.2) * 28;
+      let hz = Math.sin(a2) * greyOrbitR;
+
+      const vibrate = Math.sin(frame * 0.34) * 14;
+      const shardBase = {
+        x: hx + Math.cos(a2 + 0.8) * 105,
+        y: hy + vibrate,
+        z: hz + Math.sin(a2 + 0.8) * 105
+      };
+
+      function rigTransform(p) {
+        let ry = rotateY(p.x, p.z, orbitRig.yaw);
+        let rx = rotateX(p.y, ry.z, orbitRig.pitch);
+        return { x: ry.x, y: rx.y + center.y, z: rx.z + center.z };
+      }
+
+      return {
+        gold: rigTransform({ x: gx, y: gy, z: gz }),
+        grey: rigTransform({ x: hx, y: hy, z: hz }),
+        shard: rigTransform(shardBase)
+      };
+    }
+
+    function drawBackgroundGrid() {
+      const horizonY = H * 0.42;
+
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.3, 20, W * 0.5, H * 0.52, H * 0.9);
+      bg.addColorStop(0, "rgba(120,120,120,0.10)");
+      bg.addColorStop(0.35, "rgba(32,32,36,0.10)");
+      bg.addColorStop(1, "rgba(7,7,8,1)");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(180,180,180,0.08)";
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i < 14; i++) {
+        const t = i / 14;
+        const y = (horizonY + 20) + ((H + 100) - (horizonY + 20)) * (t * t);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      for (let i = -10; i <= 10; i++) {
+        const sx = W * 0.5 + i * 75;
+        ctx.beginPath();
+        ctx.moveTo(sx, horizonY);
+        ctx.lineTo(sx + i * 55, H);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(255,120,40,0.24)";
+      ctx.beginPath();
+      ctx.moveTo(W * 0.5, horizonY - 70);
+      ctx.lineTo(W * 0.5, horizonY + 70);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(W * 0.5 - 70, horizonY);
+      ctx.lineTo(W * 0.5 + 70, horizonY);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawTransparentSphere(p, radius, fill, stroke, alphaMultiplier = 1) {
+      const pr = project3D(p.x, p.y, p.z);
+      const r = radius * pr.scale;
+
+      const grad = ctx.createRadialGradient(
+        pr.x - r * 0.25, pr.y - r * 0.25, r * 0.1,
+        pr.x, pr.y, r
+      );
+      grad.addColorStop(0, fill);
+      grad.addColorStop(0.65, fill);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+
+      ctx.save();
+      ctx.globalAlpha = alphaMultiplier;
+
+      ctx.beginPath();
+      ctx.fillStyle = grad;
+      ctx.arc(pr.x, pr.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = Math.max(1, r * 0.03);
+      ctx.arc(pr.x, pr.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.arc(pr.x - r * 0.22, pr.y - r * 0.18, r * 0.44, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      return { x: pr.x, y: pr.y, r };
+    }
+
+    function drawShardArtifact(p) {
+      const pr = project3D(p.x, p.y, p.z);
+      const s = 90 * pr.scale;
+      const vib = Math.sin(frame * 0.8) * s * 0.08;
+      const rot = frame * 0.045 + Math.sin(frame * 0.17) * 0.55;
+
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      ctx.rotate(rot);
+
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 1.35 + vib);
+      ctx.lineTo(s * 0.28, -s * 0.1);
+      ctx.lineTo(s * 0.95, s * 0.65);
+      ctx.lineTo(0, s * 0.28);
+      ctx.lineTo(-s * 0.92, s * 0.92);
+      ctx.lineTo(-s * 0.2, 0);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(210,210,210,0.7)";
+      ctx.fill();
+
+      ctx.globalAlpha = 0.34;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 1.02);
+      ctx.lineTo(s * 0.18, -s * 0.08);
+      ctx.lineTo(0, s * 0.22);
+      ctx.lineTo(-s * 0.18, -s * 0.08);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.fill();
+
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = "rgba(255,255,255,0.75)";
+      ctx.lineWidth = Math.max(1, s * 0.03);
+
+      for (let i = 0; i < 3; i++) {
+        const off = Math.sin(frame * 1.5 + i * 1.8) * s * 0.06;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.14 + off, -s * 0.72);
+        ctx.lineTo(s * 0.16 - off, s * 0.1);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+      return { x: pr.x, y: pr.y };
+    }
+
+    function drawOrbitalSystem() {
+      const orbital = getOrbitalObjects();
+      const objects = [
+        { type: "gold", z: orbital.gold.z },
+        { type: "grey", z: orbital.grey.z },
+        { type: "shard", z: orbital.shard.z }
+      ].sort((a, b) => a.z - b.z);
+
+      ctx.save();
+      ctx.globalAlpha = 0.09;
+      for (let k = 0; k < 24; k++) {
+        const aa = orbitRig.phase - k * 0.17;
+        let x1 = Math.cos(aa) * 185;
+        let y1 = Math.sin(aa * 1.4) * 55;
+        let z1 = Math.sin(aa) * 185;
+        let ry = rotateY(x1, z1, orbitRig.yaw);
+        let rx = rotateX(y1, ry.z, orbitRig.pitch);
+        let p = project3D(ry.x, rx.y + 20, rx.z);
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(225,180,70,0.08)";
+        ctx.arc(p.x, p.y, 2 + p.scale * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      for (const obj of objects) {
+        if (obj.type === "gold") {
+          drawTransparentSphere(
+            orbital.gold,
+            50,
+            "rgba(214,165,56,0.55)",
+            "rgba(255,220,130,0.30)"
+          );
+        } else if (obj.type === "grey") {
+          drawTransparentSphere(
+            orbital.grey,
+            88,
+            "rgba(175,175,180,0.16)",
+            "rgba(230,230,235,0.14)"
+          );
+        } else {
+          drawShardArtifact(orbital.shard);
+        }
+      }
+
+      return orbital;
+    }
+
+    function drawPlayer() {
+      const px = playerX;
+      const py = playerY;
+
+      ctx.save();
+      ctx.translate(px, py);
+
+      const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 52);
+      glow.addColorStop(0, "rgba(255,255,255,0.17)");
+      glow.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 52, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 0.88;
+      ctx.beginPath();
+      ctx.moveTo(0, -25);
+      ctx.lineTo(18, 14);
+      ctx.lineTo(4, 8);
+      ctx.lineTo(0, 26);
+      ctx.lineTo(-4, 8);
+      ctx.lineTo(-18, 14);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(230,230,235,0.95)";
+      ctx.fill();
+
+      ctx.globalAlpha = 0.42;
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(44, 20);
+      ctx.lineTo(6, 8);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(205,205,210,0.85)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(-44, 20);
+      ctx.lineTo(-6, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.globalAlpha = 0.65;
+      ctx.strokeStyle = "rgba(255,255,255,0.8)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -25);
+      ctx.lineTo(0, 24);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawBullets() {
+      for (const b of bullets) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y + 12);
+        ctx.lineTo(b.x, b.y - 12);
+        ctx.stroke();
+
+        const g = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, 14);
+        g.addColorStop(0, "rgba(255,235,190,0.85)");
+        g.addColorStop(1, "rgba(255,235,190,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawEnemies() {
+      for (const w of enemies) {
+        ctx.save();
+        ctx.translate(w.x, w.y);
+
+        const haze = ctx.createRadialGradient(0, 0, 4, 0, 0, 60);
+        haze.addColorStop(0, "rgba(255,255,255,0.12)");
+        haze.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = haze;
+        ctx.beginPath();
+        ctx.arc(0, 0, 58, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `bold ${w.size}px Arial`;
+        ctx.fillStyle = "rgba(235,235,240,0.88)";
+        ctx.strokeStyle = "rgba(60,60,65,0.8)";
+        ctx.lineWidth = 4;
+        ctx.strokeText(w.text, 0, 0);
+        ctx.fillText(w.text, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function drawDust() {
+      for (const p of dust) {
+        ctx.save();
+        ctx.globalAlpha = p.life * 0.6;
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(235,220,180,0.75)";
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawFragments() {
+      for (const f of fragments) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle);
+        ctx.globalAlpha = Math.max(0, f.life) * (f.sucked ? 0.85 : 1);
+
+        ctx.font = `bold ${f.size}px "Cinzel", serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, f.size);
+        glow.addColorStop(0, "rgba(255,220,150,0.16)");
+        glow.addColorStop(1, "rgba(255,220,150,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, f.size * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(40,40,42,0.8)";
+        ctx.lineWidth = 3;
+        ctx.strokeText(f.char, 0, 0);
+
+        ctx.fillStyle = f.sucked
+          ? "rgba(232,195,110,0.95)"
+          : "rgba(245,245,250,0.95)";
+        ctx.fillText(f.char, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function drawScoreAndCollected() {
+      ctx.save();
+      ctx.font = '18px "Cinzel", serif';
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fillText(`Score ${score}`, 18, 78);
+      ctx.fillStyle = "rgba(255, 209, 102, 0.9)";
+      ctx.fillText(`Collected ${collectedLetters.slice(-12) || "—"}`, 18, 104);
+      ctx.restore();
+    }
+
+    function drawTickerTape() {
+      const text = tickerTape.join("  •  ");
+      tickerElem.textContent = text;
+      const textWidth = tickerElem.offsetWidth || 0;
+
+      tickerX -= tickerSpeed;
+      tickerElem.style.left = `${tickerX}px`;
+
+      if (tickerX < -textWidth) tickerX = W;
+    }
+
+    function seedEnemiesFromWords(words, source = "seed") {
+      for (const word of words) {
+        if (!word || enemies.length >= maxEnemies) break;
+
+        const safe = normalizeWord(word);
+        if (!safe || safe.length < 3) continue;
+
+        enemies.push({
+          text: safe,
+          x: rand(90, W - 90),
+          y: rand(-260, -30),
+          speed: rand(1.1, 2.25),
+          size: rand(22, 34),
+          hitRadius: 30 + safe.length * 7,
+          source
+        });
+      }
+    }
+
+    function createSeedEnemies() {
+      const words = Array.from({ length: 6 }, () => randomFallbackWord());
+      seedEnemiesFromWords(words, "random");
+      setStatus("Seed enemies loaded.", "ok");
+      log(`Seed enemies: ${words.join(", ")}`);
+    }
+
+    async function generateSeedLinesFromModel(count = 6) {
+      if (!modelLoaded) {
+        createSeedEnemies();
+        return;
+      }
+
+      const prompt = `${stylePromptEl.value.trim()}
+Theme: ${themePromptEl.value.trim()}
+Generate ${count} short lower-case enemy words for a grey gold orbiting portal shooter.
+Words:`;
+
+      const text = await generateLocalText(prompt, 24, "");
+      const parsed = tokenizeWords(text, 3, count);
+      const words = parsed.length ? parsed : Array.from({ length: count }, () => randomFallbackWord());
+      seedEnemiesFromWords(words, "model");
+      setStatus("Word field refreshed.", "ok");
+      log(`Generated enemies: ${words.join(", ")}`);
+    }
+
+    function enemyWordsFromTicker() {
+      if (!tickerTape.length) return [];
+      const last = tickerTape[tickerTape.length - 1] || "";
+      return tokenizeWords(last, 4, 6);
+    }
+
+    function spawnTickerEnemy() {
+      if (enemies.length >= maxEnemies) return;
+
+      let candidates = enemyWordsFromTicker();
+      if (!candidates.length) candidates = [portalWord].filter(Boolean);
+      if (!candidates.length) candidates = [randomFallbackWord()];
+
+      const text = candidates[Math.floor(Math.random() * candidates.length)];
+      const safe = normalizeWord(text);
+      if (!safe) return;
+
+      enemies.push({
+        text: safe,
+        x: rand(90, W - 90),
+        y: -40,
+        speed: rand(1.2, 2.4),
+        size: rand(22, 34),
+        hitRadius: 30 + safe.length * 7,
+        source: "ticker"
+      });
+    }
+
+    function shatterEnemy(enemy) {
+      const chars = enemy.text.split("");
+      for (let i = 0; i < chars.length; i++) {
+        fragments.push({
+          char: chars[i],
+          x: enemy.x + (i - chars.length / 2) * (enemy.size * 0.56),
+          y: enemy.y,
+          vx: rand(-3.5, 3.5),
+          vy: rand(-2.8, 1.2),
+          size: rand(14, 24),
+          life: 1,
+          spin: rand(-0.16, 0.16),
+          angle: rand(0, Math.PI * 2),
+          sucked: false
+        });
+      }
+
+      for (let i = 0; i < 18; i++) {
+        dust.push({
+          x: enemy.x,
+          y: enemy.y,
+          vx: rand(-4, 4),
+          vy: rand(-3, 3),
+          life: 1,
+          r: rand(1, 3.6)
+        });
+      }
+
+      score += enemy.text.length * 10;
+    }
+
+    function movePlayer() {
+      if (leftPressed) playerX -= playerSpeed;
+      if (rightPressed) playerX += playerSpeed;
+      playerX = clamp(playerX, 50, W - 50);
+    }
+
+    function moveBullets() {
+      for (const bullet of bullets) {
+        bullet.y -= 11.5;
+      }
+      bullets = bullets.filter(b => b.y > -40);
+    }
+
+    function moveEnemies() {
+      for (const e of enemies) {
+        e.y += e.speed;
+      }
+      enemies = enemies.filter(e => e.y < H + 40);
+    }
+
+    function handleBulletCollisions() {
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const enemy = enemies[i];
+
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          const bullet = bullets[j];
+          if (dist2D(bullet.x, bullet.y, enemy.x, enemy.y) < enemy.hitRadius) {
+            shatterEnemy(enemy);
+            enemies.splice(i, 1);
+            bullets.splice(j, 1);
+            break;
+          }
+        }
+      }
+    }
+
+    function updateDust() {
+      for (const p of dust) {
+        p.life -= 0.025;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+      }
+      dust = dust.filter(p => p.life > 0);
+    }
+
+    function updateFragments(orbital) {
+      const grey2D = project3D(orbital.grey.x, orbital.grey.y, orbital.grey.z);
+      const gold2D = project3D(orbital.gold.x, orbital.gold.y, orbital.gold.z);
+      const shard2D = project3D(orbital.shard.x, orbital.shard.y, orbital.shard.z);
+
+      const pullTargets = [
+        { x: grey2D.x, y: grey2D.y, strength: 0.46, radius: 220, type: "grey" },
+        { x: gold2D.x, y: gold2D.y, strength: 0.24, radius: 170, type: "gold" },
+        { x: shard2D.x, y: shard2D.y, strength: 0.55, radius: 180, type: "shard" }
+      ];
+
+      for (const f of fragments) {
+        f.life -= 0.006;
+        f.angle += f.spin;
+        f.vy += 0.03;
+        f.x += f.vx;
+        f.y += f.vy;
+
+        for (const target of pullTargets) {
+          const dx = target.x - f.x;
+          const dy = target.y - f.y;
+          const d = Math.hypot(dx, dy);
+
+          if (d < target.radius) {
+            const force = (1 - d / target.radius) * target.strength;
+            f.vx += (dx / Math.max(1, d)) * force;
+            f.vy += (dy / Math.max(1, d)) * force;
+            f.sucked = true;
+          }
+        }
+
+        const absorbed = (
+          dist2D(f.x, f.y, grey2D.x, grey2D.y) < 26 ||
+          dist2D(f.x, f.y, gold2D.x, gold2D.y) < 20 ||
+          dist2D(f.x, f.y, shard2D.x, shard2D.y) < 18
+        );
+
+        if (absorbed) {
+          collectedLetters += String(f.char || "").toLowerCase();
+          collectedLetters = collectedLetters.replace(/[^a-z]/g, "").slice(-24);
+          f.life = -1;
+          updateHUD();
+        }
+      }
+
+      fragments = fragments.filter(f => f.life > 0 && f.y < H + 80);
+    }
+
+    async function inventPortalWord(lettersString) {
+      const fallback = normalizeWord(lettersString.slice(0, 8)) || randomFallbackWord();
+      if (!modelLoaded) return fallback;
+
+      const prompt = `${stylePromptEl.value.trim()}
+Theme: ${themePromptEl.value.trim()}
+Using only inspiration from these letters: ${lettersString}
+Invent one eerie lowercase portal-word, 4 to 10 letters.
+Word:`;
+
+      const raw = await generateLocalText(prompt, 12, fallback);
+      return normalizeWord(raw) || fallback;
+    }
+
+    async function inventPortalPhrase(word, lettersString) {
+      const fallback = randomFallbackPhrase();
+      if (!modelLoaded) return fallback;
+
+      const prompt = `${stylePromptEl.value.trim()}
+Theme: ${themePromptEl.value.trim()}
+Write one vivid phrase of 12 to 15 words using the portal-word "${word}" and inspiration from letters "${lettersString}".
+Phrase:`;
+
+      const raw = await generateLocalText(prompt, 24, fallback);
+      const cleaned = sanitizeText(raw);
+      const words = cleaned.split(/\s+/).filter(Boolean);
+
+      if (words.length >= 12 && words.length <= 15) return words.join(" ");
+      if (words.length > 15) return words.slice(0, 15).join(" ");
+      if (words.length < 12) {
+        const fallbackWords = fallback.split(/\s+/);
+        return words.concat(fallbackWords).slice(0, 13).join(" ");
+      }
+      return fallback;
+    }
+
+    async function processCollectedLetters(force = false) {
+      if (aiBusy) return;
+      if (!force && collectedLetters.length < minLettersForProcess) return;
+
+      const source = collectedLetters || "portal";
+      aiBusy = true;
+      setStatus("Processing collected letters through the local model...", "");
+      log(`Collected letters -> ${source}`);
+
+      try {
+        const newWord = await inventPortalWord(source);
+        portalWord = newWord || randomFallbackWord();
+        portalWordBox.textContent = portalWord;
+
+        const phrase = await inventPortalPhrase(portalWord, source);
+        currentPhraseEl.value = phrase;
+        tickerTape.push(phrase);
+        if (tickerTape.length > maxTickerItems) tickerTape = tickerTape.slice(-maxTickerItems);
+
+        log(`Portal word: ${portalWord}`);
+        log(`Portal phrase: ${phrase}`);
+
+        const newEnemyWords = tokenizeWords(phrase, 4, 6);
+        const injected = [portalWord, ...newEnemyWords].slice(0, 7);
+        seedEnemiesFromWords(injected, "portal-cycle");
+
+        collectedLetters = "";
+        updateHUD();
+        setStatus("Portal phrase generated.", "ok");
+      } catch (err) {
+        console.error(err);
+        setStatus(`Portal processing error: ${err.message}`, "err");
+        log(`ERROR: ${err.message}`);
+      } finally {
+        aiBusy = false;
+      }
+    }
+
+    async function generateInitialTickerPhrase() {
+      const fallback = randomFallbackPhrase();
+      let phrase = fallback;
+
+      if (modelLoaded) {
+        const prompt = `${stylePromptEl.value.trim()}
+Theme: ${themePromptEl.value.trim()}
+Write one vivid ticker phrase of 12 to 15 words for a game where gold and grey portal spheres consume shattered letters.
+Phrase:`;
+        phrase = await generateLocalText(prompt, 24, fallback) || fallback;
+      }
+
+      tickerTape.push(phrase);
+      currentPhraseEl.value = phrase;
+
+      const words = tokenizeWords(phrase, 4, 6);
+      seedEnemiesFromWords(words.length ? words : [randomFallbackWord(), randomFallbackWord()], "initial-ticker");
+
+      setStatus("Ticker phrase seeded.", "ok");
+      log(`Initial ticker: ${phrase}`);
+    }
+
+    function drawScene(orbital) {
+      ctx.clearRect(0, 0, W, H);
+      drawBackgroundGrid();
+      drawOrbitalSystem();
+      drawEnemies();
+      drawBullets();
+      drawDust();
+      drawFragments();
+      drawPlayer();
+      drawScoreAndCollected();
+      drawTickerTape();
+    }
+
+    function updateGame() {
+      frame += 1;
+      orbitRig.phase += 0.015 + Math.abs((playerX - W * 0.5) / W) * 0.01;
+
+      const orbital = getOrbitalObjects();
+
+      if (!paused) {
+        movePlayer();
+        moveBullets();
+        moveEnemies();
+        handleBulletCollisions();
+        updateDust();
+        updateFragments(orbital);
+
+        spawnTimer--;
+        if (spawnTimer <= 0) {
+          spawnTickerEnemy();
+          spawnTimer = rand(34, 62);
+        }
+
+        if (collectedLetters.length >= minLettersForProcess && !aiBusy) {
+          processCollectedLetters();
+        }
+      }
+
+      drawScene(orbital);
+      updateHUD();
+    }
+
+    function animate() {
+      updateGame();
+      requestAnimationFrame(animate);
+    }
+
+    function fireBullet() {
+      bullets.push({ x: playerX, y: playerY - 25 });
+    }
+
+    function addEnemyLine(text) {
+      const words = tokenizeWords(text, 3, 10);
+      if (!words.length) return;
+      seedEnemiesFromWords(words, "manual");
+      log(`Enemy words added: ${words.join(", ")}`);
+    }
+
+    function keyDownHandler(e) {
+      if (e.key === "ArrowRight" || e.key === "Right") {
+        rightPressed = true;
+      } else if (e.key === "ArrowLeft" || e.key === "Left") {
+        leftPressed = true;
+      } else if (e.key === " ") {
+        e.preventDefault();
+        fireBullet();
+      }
+    }
+
+    function keyUpHandler(e) {
+      if (e.key === "ArrowRight" || e.key === "Right") {
+        rightPressed = false;
+      } else if (e.key === "ArrowLeft" || e.key === "Left") {
+        leftPressed = false;
+      }
+    }
+
+    document.addEventListener("keydown", keyDownHandler);
+    document.addEventListener("keyup", keyUpHandler);
+
+    enemyInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        addEnemyLine(enemyInput.value);
+        enemyInput.value = "";
+      }
+    });
+
+    leftBtn.addEventListener("mousedown", () => leftPressed = true);
+    leftBtn.addEventListener("mouseup", () => leftPressed = false);
+    leftBtn.addEventListener("mouseleave", () => leftPressed = false);
+
+    rightBtn.addEventListener("mousedown", () => rightPressed = true);
+    rightBtn.addEventListener("mouseup", () => rightPressed = false);
+    rightBtn.addEventListener("mouseleave", () => rightPressed = false);
+
+    fireBtn.addEventListener("mousedown", fireBullet);
+
+    leftBtn.addEventListener("touchstart", (e) => { e.preventDefault(); leftPressed = true; }, { passive: false });
+    leftBtn.addEventListener("touchend", (e) => { e.preventDefault(); leftPressed = false; }, { passive: false });
+
+    rightBtn.addEventListener("touchstart", (e) => { e.preventDefault(); rightPressed = true; }, { passive: false });
+    rightBtn.addEventListener("touchend", (e) => { e.preventDefault(); rightPressed = false; }, { passive: false });
+
+    fireBtn.addEventListener("touchstart", (e) => { e.preventDefault(); fireBullet(); }, { passive: false });
+
+    loadBtn.addEventListener("click", loadModel);
+
+    randomBtn.addEventListener("click", () => {
+      createSeedEnemies();
+    });
+
+    refreshWordsBtn.addEventListener("click", async () => {
+      setStatus("Refreshing word field...", "");
+      await generateSeedLinesFromModel(6);
+    });
+
+    clearTickerBtn.addEventListener("click", clearTicker);
+
+    generateLineBtn.addEventListener("click", async () => {
+      if (collectedLetters.length < minLettersForProcess) {
+        const pad = "portalrift";
+        collectedLetters = (collectedLetters + pad).slice(0, minLettersForProcess);
+        updateHUD();
+      }
+      await processCollectedLetters(true);
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? "Resume Motion" : "Pause Motion";
+      setStatus(paused ? "Motion paused." : "Motion resumed.", "ok");
+    });
+
+    async function init() {
+      resizeCanvas();
+      playerX = W / 2;
+      playerY = H - 95;
+      tickerX = W;
+
+      createSeedEnemies();
+      tickerTape.push(randomFallbackPhrase());
+      currentPhraseEl.value = tickerTape[0];
+      seedEnemiesFromWords(tokenizeWords(tickerTape[0], 4, 6), "boot-ticker");
+
+      updateHUD();
+      animate();
+      setStatus("Totem shooter ready. Load the browser model when you want live GPT-2 style phrase cycling.", "ok");
+      log("Orbiting opacity portal shooter initialized.");
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+    });
+
+    init();
+  </script>
+</body>
+</html>
